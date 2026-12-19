@@ -75,11 +75,11 @@ async function send(text){text=(text||$('#txt').value).trim();if(!text||busy)ret
  let c=text;if(att?.img){c=[{type:'text',text},{type:'image_url',image_url:{url:att.img}}]}else if(att?.doc)c=text+'\n\n[Attached file '+att.name+']\n'+att.doc;att=null;note('');await agent(c)}
 
 /* ---------- Voice ---------- */
-function listen(){if(window.Android){speechSynthesis.cancel();window.onNativeSpeech=(t,e)=>{if(e){show('e','Microphone: '+e);setStatus('READY')}else send(t)};setStatus('LISTENING');Android.listen(cfg.lang);return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return show('e','Speech recognition is not available in this browser.');
- speechSynthesis.cancel();rec=new R();rec.lang=cfg.lang;rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=e=>{show('e','Microphone: '+e.error);setStatus('READY')};rec.onend=()=>{if($('#status').textContent==='LISTENING')setStatus('READY')};
+function listen(){if(window.Android){Android.stopSpeak();window.onNativeSpeech=(t,e)=>{if(e){show('e','Microphone: '+e);setStatus('READY')}else send(t)};setStatus('LISTENING');Android.listen(cfg.lang);return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return show('e','Speech recognition is not available in this browser.');
+ window.speechSynthesis?.cancel();rec=new R();rec.lang=cfg.lang;rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=e=>{show('e','Microphone: '+e.error);setStatus('READY')};rec.onend=()=>{if($('#status').textContent==='LISTENING')setStatus('READY')};
  try{rec.start();setStatus('LISTENING')}catch(e){show('e','Microphone: '+e.message)}}
-function speak(t){if(!cfg.tts||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/https?:\S+/g,''));u.lang=cfg.lang;u.rate=+cfg.spd||1;u.onstart=()=>setStatus('SPEAKING');u.onend=()=>setStatus('READY');speechSynthesis.speak(u)}
-function stop(){window.Android&&Android.stop();ctl?.abort();rec?.abort();speechSynthesis?.cancel();setStatus('READY')}
+function speak(t){if(!cfg.tts||!t)return;if(window.Android){Android.speak(t.replace(/https?:\S+/g,''),cfg.lang,+cfg.spd||1);return}if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/https?:\S+/g,''));u.lang=cfg.lang;u.rate=+cfg.spd||1;u.onstart=()=>setStatus('SPEAKING');u.onend=()=>setStatus('READY');speechSynthesis.speak(u)}
+function stop(){if(window.Android){Android.stop();Android.stopSpeak()}ctl?.abort();rec?.abort();window.speechSynthesis?.cancel();setStatus('READY')}
 
 /* ---------- UI ---------- */
 const fr=(f,m)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('File read failed'));r[m](f)});
@@ -100,3 +100,5 @@ if(!cfg.key){show('a','Welcome to HAMZ. Open Settings and add your AI API key (a
 if('serviceWorker' in navigator)navigator.serviceWorker.register('service-worker.js').catch(()=>{});
 addEventListener('offline',()=>note('Offline: AI and search unavailable; memory and settings still work.'));addEventListener('online',()=>note(''));
 setStatus('READY');
+
+addEventListener('error',e=>show('e','App error: '+e.message));

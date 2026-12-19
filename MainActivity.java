@@ -1,11 +1,11 @@
 package com.hamz.app;
-import android.Manifest;import android.app.Activity;import android.content.Intent;import android.content.pm.PackageManager;import android.net.Uri;import android.os.Bundle;import android.speech.*;import android.webkit.*;import androidx.webkit.WebViewAssetLoader;import org.json.JSONObject;import java.util.ArrayList;
+import android.Manifest;import android.app.Activity;import android.content.Intent;import android.content.pm.PackageManager;import android.net.Uri;import android.os.Bundle;import android.speech.*;import android.webkit.*;import androidx.webkit.WebViewAssetLoader;import org.json.JSONObject;import android.speech.tts.TextToSpeech;import java.util.ArrayList;import java.util.Locale;
 /** HAMZ shell: WebView hosting the web app + a small native bridge (call, open app, speech). */
 public class MainActivity extends Activity {
- WebView w; ValueCallback<Uri[]> fcb; SpeechRecognizer sr;
+ TextToSpeech tts;WebView w; ValueCallback<Uri[]> fcb; SpeechRecognizer sr;
  @Override protected void onCreate(Bundle b){super.onCreate(b);
   requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO,Manifest.permission.CAMERA,Manifest.permission.CALL_PHONE},1);
-  w=new WebView(this);setContentView(w);
+  tts=new TextToSpeech(this,null);w=new WebView(this);setContentView(w);
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
   final WebViewAssetLoader l=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
   w.setWebViewClient(new WebViewClient(){@Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return l.shouldInterceptRequest(r.getUrl());}});
@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
    if(checkSelfPermission(Manifest.permission.CALL_PHONE)!=PackageManager.PERMISSION_GRANTED)return "Call permission not granted. Allow Phone permission for HAMZ in Android settings.";
    try{startActivity(new Intent(Intent.ACTION_CALL,Uri.parse("tel:"+n)));return "Call started.";}catch(Exception e){return "Call failed: "+e.getMessage();}}
   @JavascriptInterface public String openApp(String p){try{Intent i=getPackageManager().getLaunchIntentForPackage(p);if(i==null)return "App not installed: "+p;startActivity(i);return "Opened "+p;}catch(Exception e){return "Open failed: "+e.getMessage();}}
+  @JavascriptInterface public void speak(final String t,final String lang,final float rate){runOnUiThread(new Runnable(){public void run(){tts.setLanguage(Locale.forLanguageTag(lang));tts.setSpeechRate(rate);tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"hamz");}});}
+  @JavascriptInterface public void stopSpeak(){runOnUiThread(new Runnable(){public void run(){tts.stop();}});}
   @JavascriptInterface public void stop(){runOnUiThread(new Runnable(){public void run(){if(sr!=null)sr.cancel();}});}
   @JavascriptInterface public void listen(final String lang){runOnUiThread(new Runnable(){public void run(){
    if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){js(null,"permission not granted");return;}
