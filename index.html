@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090f"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"><title>HAMZ</title></head><body>
+<header><div id="orb"></div><b>HAMZ</b><span id="status">READY</span><button id="bMem">Memory</button><button id="bSet">Settings</button></header>
+<main id="chat"></main><div id="tools"></div>
+<footer><input id="txt" placeholder="Ask HAMZ…" autocomplete="off"><button id="bSend">➤</button><button id="bMic">🎤</button><label class="btn">📷<input id="img" type="file" accept="image/*" hidden></label><label class="btn">📎<input id="doc" type="file" accept=".txt,.csv,.md,.json" hidden></label><button id="bStop">⏹</button></footer>
+<dialog id="dSet"><h3>Settings</h3>
+<label>AI base URL (OpenAI-compatible)<input id="cBase"></label><label>Model (must support tools + vision for images)<input id="cModel"></label><label>AI API key<input id="cKey" type="password" placeholder="YOUR_AI_API_KEY"></label><label>Tavily search API key<input id="cTav" type="password" placeholder="YOUR_SEARCH_API_KEY"></label>
+<label>Language<select id="cLang"><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="fr-FR">Français</option></select></label><label>Voice speed<input id="cSpd" type="number" step="0.1" min="0.5" max="2"></label><label><span><input id="cTts" type="checkbox"> Speak replies</span></label>
+<p class="note">Privacy: keys, chat and memory stay in this browser. Your messages, tool results and saved memories are sent to your AI provider; search queries go to Tavily. Keys are stored unencrypted in browser storage.</p>
+<div class="row"><button id="sSave">Save</button><button id="sClear">Clear chat</button><button id="sExp">Export</button><button id="sDel">Delete all</button><button id="sClose">Close</button></div></dialog>
+<dialog id="dMem"><h3>Memory</h3><div class="row"><input id="mNew" placeholder="Add a memory"><button id="mAdd">Add</button></div><ul id="mList"></ul><button id="mClose">Close</button></dialog>
+<script src="app.js"></script></body></html>

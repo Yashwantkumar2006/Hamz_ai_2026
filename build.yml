@@ -1,0 +1,36 @@
+name: Build HAMZ APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v3
+        with: {gradle-version: '8.9'}
+      - name: Assemble Android project from flat files
+        run: |
+          mkdir -p app/src/main/java/com/hamz/app app/src/main/assets
+          cp MainActivity.java app/src/main/java/com/hamz/app/
+          cp AndroidManifest.xml app/src/main/
+          cp index.html app.js styles.css manifest.json service-worker.js icon.svg app/src/main/assets/
+          cat > settings.gradle <<'EOT'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'HAMZ'
+          include ':app'
+          EOT
+          echo "android.useAndroidX=true" > gradle.properties
+          cat > app/build.gradle <<'EOT'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'com.hamz.app'
+            compileSdk 34
+            defaultConfig { applicationId 'com.hamz.app'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+          }
+          dependencies { implementation 'androidx.webkit:webkit:1.8.0' }
+          EOT
+      - run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: {name: HAMZ-apk, path: app/build/outputs/apk/debug/app-debug.apk}
